@@ -1,0 +1,7 @@
+errors.txt
+traceback.txt
+log.txt
+game/cache/*
+*.rpyc
+*.rpyb
+game/saves/*
