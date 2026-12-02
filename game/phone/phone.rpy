@@ -29,6 +29,33 @@ init -10 python in phone:
     base_date = "3802-07-03"
     pretty_date_format = "%d %B, %Y"
 
+    # The apps on the home screen, in order. Leave some out for a simpler
+    # device: define phone.apps = [ "messages", "contacts" ]. (Without
+    # "save", "load" and "settings" the player needs the game menu: see
+    # replace_game_menu below.) An app's icon is ui/app/icon_<name>.png.
+    apps = [ "settings", "save", "load", "help", "messages", "news", "gallery", "contacts", "power" ]
+
+    # The parts that make it a phone: the network's name and the signal and
+    # battery icons across the top, the call button beside each contact, and
+    # the box in Messages that looks like you could type in it.
+    status_bar = True
+    call_button = True
+    send_box = True
+
+    # A function for a calendar of your own: it's given a game day and
+    # returns the text to show for it, in place of base_date and
+    # pretty_date_format. For the home screen's date it's given None.
+    day_text = None
+
+    # The folder of the phone's own pictures: its body, its button, the
+    # frames, the app icons. For another look, copy the folder into your
+    # game, redraw what's in it under the same names and sizes, and point
+    # this at it. Colours and fonts are in the phone_... styles
+    # (phone_styles.rpy), which a game changes with style statements of its
+    # own under "init offset = 1". (A game whose gui doesn't call gui.init()
+    # has to set this in an "init -1" block, to be ahead of the styles.)
+    ui_dir = "phone/ui/"
+
     # Where pictures are found: {id} is a contact's or an image's id.
     contact_icon_path = "phone/ui/icon_{id}.png"
     album_path = "phone/album/{id}.jpg"
@@ -121,6 +148,24 @@ init -10 python in phone:
     # Where the open conversation is scrolled to.
     chat_adjustment = store.ui.adjustment()
 
+    def ui(name):
+        """The path of one of the phone's own pictures (phone.ui_dir)."""
+        return ui_dir + name
+
+    def app_action(name):
+        """What an app's icon on the home screen does."""
+        if name == "help":
+            return [ store.Function(open_section, "help"), store.SetField(view, "help_device", "keyboard") ]
+        if name == "news":
+            return store.Function(alert, _("News service not available"))
+        if name == "power":
+            return store.MainMenu()
+        return store.Function(open_section, name)
+
+    def app_count(name):
+        """The number on an app's bell."""
+        return unread(name) if name in ("messages", "contacts", "gallery") else 0
+
     def sound_path(name):
         return name if "/" in name else audio_dir + name
 
@@ -199,7 +244,10 @@ init -10 python in phone:
         return datetime.datetime.strptime(base_date, "%Y-%m-%d").date() + datetime.timedelta(days=d - 1)
 
     def format_date(d=None, format=None):
-        """The same as text: "03 July, 3802", or in a strftime format."""
+        """The same as text: "03 July, 3802", or in a strftime format. A
+        game with a calendar of its own writes it itself (phone.day_text)."""
+        if day_text is not None:
+            return day_text(d)
         return date(d).strftime(format or pretty_date_format)
 
     def set_day(new_day, subtext="", image=None):
@@ -299,7 +347,7 @@ init -10 python in phone:
         if c is None:
             return
         c.visible = True
-        c.is_read = is_read or (view.is_open and view.section == "contacts")
+        c.is_read = is_read or "contacts" not in apps or (view.is_open and view.section == "contacts")
         tell(contact_unlocked_message, who=c.display_name)
 
     def unread_contacts():
@@ -433,7 +481,7 @@ init -10 python in phone:
         p.unlocked = True
         images.remove(p)
         images.insert(0, p)
-        if view.is_open and view.section == "gallery":
+        if "gallery" not in apps or (view.is_open and view.section == "gallery"):
             p.is_read = True
         else:
             tell(image_unlocked_message, title=p.title)
@@ -480,14 +528,17 @@ init -10 python in phone:
 
     def unread(category=None):
         """How many things wait to be seen: "messages", "contacts",
-        "gallery", or all three."""
+        "gallery", or all three. An app the phone doesn't have (phone.apps)
+        has nothing waiting."""
+        if category is None:
+            return unread("messages") + unread("contacts") + unread("gallery")
+        if category not in apps:
+            return 0
         if category == "messages":
             return unread_messages()
         if category == "contacts":
             return unread_contacts()
-        if category == "gallery":
-            return unread_images()
-        return unread_messages() + unread_contacts() + unread_images()
+        return unread_images()
 
     def block_until_no_notifications(message=None, category="messages"):
         """Holds the story until the player has looked at what's new on the
@@ -572,7 +623,7 @@ init python:
     # (the gui holds those back until every file has run).
     def phone_style_dialogs():
         if phone.style_dialogs:
-            style.confirm_frame.background = Frame("phone/ui/frame.png")
+            style.confirm_frame.background = Frame(phone.ui("frame.png"))
             style.confirm_frame.xpadding = 15
             style.confirm_frame.ypadding = 10
             style.confirm_prompt_text.color = "#fff"

@@ -140,12 +140,12 @@ screen phone_button():
             xysize (200, 200)
             imagebutton:
                 sensitive not phone.view.is_open
-                idle "phone/ui/pawsung.png"
-                hover "phone/ui/pawsung_hover.png"
+                idle phone.ui("pawsung.png")
+                hover phone.ui("pawsung_hover.png")
                 action [ FileTakeScreenshot(), Function(phone.open) ]
                 xysize (200, 200)
             if unread > 0:
-                image "phone/ui/icons/bell.png" zoom 0.2 xoffset 80 yoffset 60
+                image phone.ui("icons/bell.png") zoom 0.2 xoffset 80 yoffset 60
                 text "[unread]" xoffset 6 yoffset 72 color "#333" size 22 xalign 0.5
         if not phone.view.is_open:
             text _("{b}Day [phone.day]{/b}") style "phone_toggle_info"
@@ -171,7 +171,7 @@ screen phone_input_blocker():
     button:
         xsize 420
         ysize 780
-        background "phone/ui/input-block.png"
+        background phone.ui("input-block.png")
         action NullAction()
 
 screen phone_device():
@@ -238,8 +238,8 @@ screen phone_header():
 screen phone_home_button():
 
     imagebutton:
-        idle "phone/ui/phone_controls_home.png"
-        hover "phone/ui/phone_controls_home_hover.png"
+        idle phone.ui("phone_controls_home.png")
+        hover phone.ui("phone_controls_home_hover.png")
 
         xpos absolute(165.0)
         ypos absolute(685.0)
@@ -248,17 +248,19 @@ screen phone_home_button():
 
 screen phone_status_bar():
 
-    hbox:
-        ysize 32
-        ypos absolute(85.0)
-        xpos absolute(40.0)
-        xfill True
+    if phone.status_bar:
 
-        text phone.carrier size 22 xoffset 5
+        hbox:
+            ysize 32
+            ypos absolute(85.0)
+            xpos absolute(40.0)
+            xfill True
 
-    image "phone/ui/icons/network.png" zoom 0.1 xpos absolute(290.0) ypos absolute(85.0)
-    image "phone/ui/icons/wifi.png" zoom 0.1 xpos absolute(320.0) ypos absolute(85.0)
-    image "phone/ui/icons/battery.png" zoom 0.1 xpos absolute(350.0) ypos absolute(85.0)
+            text phone.carrier size 22 xoffset 5
+
+        image phone.ui("icons/network.png") zoom 0.1 xpos absolute(290.0) ypos absolute(85.0)
+        image phone.ui("icons/wifi.png") zoom 0.1 xpos absolute(320.0) ypos absolute(85.0)
+        image phone.ui("icons/battery.png") zoom 0.1 xpos absolute(350.0) ypos absolute(85.0)
 
 
 ## ---- The home screen ------------------------------------------------------
@@ -270,12 +272,12 @@ screen phone_app_icon(name, act, count=0):
         xsize 92
         ysize 109
         imagebutton:
-            idle "phone/ui/app/icon_" + name + ".png"
-            hover "phone/ui/app-hover/icon_" + name + ".png"
+            idle phone.ui("app/icon_" + name + ".png")
+            hover phone.ui("app-hover/icon_" + name + ".png")
             action act
             activate_sound "phone/audio/click.ogg"
         if count > 0:
-            image "phone/ui/icons/bell.png" zoom 0.2 xoffset 60 yoffset 35
+            image phone.ui("icons/bell.png") zoom 0.2 xoffset 60 yoffset 35
             text "[count]" xoffset 40 yoffset 48 xalign 0.5 size 22 color "#333"
 
 screen phone_home():
@@ -289,29 +291,24 @@ screen phone_home():
             yoffset 50
 
             text _("{b}Day [phone.day]{/b}") xalign 0.5 style "phone_menu_label" outlines [ (absolute(1), "#444", absolute(0), absolute(0)) ]
-            text phone.format_date() xalign 0.5 color "#fff" size 22
+            text phone.format_date() xalign 0.5 style "phone_home_date"
 
-            grid 3 4:
+            # The apps the game wants (phone.apps), three to a row
+            grid 3 max(1, (len(phone.apps) + 2) // 3):
 
+                allow_underfull True
                 spacing 10
                 xfill True
                 yoffset 30
                 xoffset 10
 
-                use phone_app_icon("settings", Function(phone.open_section, "settings"))
-                use phone_app_icon("save", Function(phone.open_section, "save"))
-                use phone_app_icon("load", Function(phone.open_section, "load"))
-                use phone_app_icon("help", [ Function(phone.open_section, "help"), SetField(phone.view, "help_device", "keyboard") ])
-                use phone_app_icon("messages", Function(phone.open_section, "messages"), phone.unread_messages())
-                use phone_app_icon("news", Function(phone.alert, _("News service not available")))
-                use phone_app_icon("gallery", Function(phone.open_section, "gallery"), phone.unread_images())
-                use phone_app_icon("contacts", Function(phone.open_section, "contacts"), phone.unread_contacts())
-                use phone_app_icon("power", MainMenu())
+                for name in phone.apps:
+                    use phone_app_icon(name, phone.app_action(name), phone.app_count(name))
 
     # Here the round button puts the phone away
     imagebutton:
-        idle "phone/ui/phone_controls_home.png"
-        hover "phone/ui/phone_controls_home_hover.png"
+        idle phone.ui("phone_controls_home.png")
+        hover phone.ui("phone_controls_home_hover.png")
 
         xpos absolute(165.0)
         ypos absolute(685.0)

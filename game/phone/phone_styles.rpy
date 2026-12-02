@@ -5,13 +5,13 @@
 style phone_window:
     xfill True
     yfill True
-    background "phone/ui/phone_base.png"
+    background phone.ui("phone_base.png")
 
 #shadow that shows when an alert is open
 style phone_modal_window:
     xfill True
     yfill True
-    background "phone/ui/modal.png"
+    background phone.ui("modal.png")
 
 #hacky thing used in the save screen
 style phone_sidebar_textbutton is text:
@@ -41,12 +41,12 @@ style phone_bar:
     ymaximum 30 # bar height
     left_gutter 5
     right_gutter 5
-    left_bar Frame("phone/ui/bar_full.png", 0, 0)
-    right_bar Frame("phone/ui/bar_full.png", 0, 0)
-    hover_left_bar Frame("phone/ui/bar_hover.png", 0, 0)
-    hover_right_bar Frame("phone/ui/bar_hover.png", 0, 0)
+    left_bar Frame(phone.ui("bar_full.png"), 0, 0)
+    right_bar Frame(phone.ui("bar_full.png"), 0, 0)
+    hover_left_bar Frame(phone.ui("bar_hover.png"), 0, 0)
+    hover_right_bar Frame(phone.ui("bar_hover.png"), 0, 0)
     
-    thumb "phone/ui/thumb.png"
+    thumb phone.ui("thumb.png")
     thumb_shadow None
     thumb_offset 6
 
@@ -76,13 +76,13 @@ style phone_generic_button_small_active:
 
 #used as a generic panel, for frame component
 style phone_panel:
-    background Frame("phone/ui/frame.png")
+    background Frame(phone.ui("frame.png"))
     ypadding 10
     xpadding 15
 
 #used as a generic panel, for frame component
 style phone_badge:
-    background Frame("phone/ui/badge-frame.png", 23,23,23,23)
+    background Frame(phone.ui("badge-frame.png"), 23,23,23,23)
     padding (10,10)
     xalign 0.5
 
@@ -139,6 +139,11 @@ style phone_generic_text:
     size 24
     color "#fff"
 
+#the date under "Day 1" on the homescreen
+style phone_home_date:
+    color "#fff"
+    size 22
+
 #faked app background when you're on the homescreen. also serves as specifically sized container.
 style phone_app_frame_home:
     xoffset 38
@@ -148,19 +153,19 @@ style phone_app_frame_home:
 
 style phone_messages_message:
     padding (20,20)
-    background Frame("phone/ui/phone_received_frame.png", 23,23,23,23)
+    background Frame(phone.ui("phone_received_frame.png"), 23,23,23,23)
     xalign 0.0
     xsize 240
 
 style phone_messages_pending:
     padding (20,20)
-    background Frame("phone/ui/phone_pending_frame.png", 23,23,23,23)
+    background Frame(phone.ui("phone_pending_frame.png"), 23,23,23,23)
     xalign 0.0
     xsize 240
 
 style phone_messages_message_me:
     padding (20,20)
-    background Frame("phone/ui/phone_send_frame.png", 23,23,23,23)
+    background Frame(phone.ui("phone_send_frame.png"), 23,23,23,23)
     xsize 240
     xalign 1.0
 

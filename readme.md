@@ -96,6 +96,17 @@ Change these with a define, anywhere in your game:
 * `phone.file_slots`, `phone.file_pages`: save slots on a page, and the number of pages.
 * `phone.received_message` and the other notification texts.
 
+A simpler device, or one that isn't a phone at all:
+
+    define phone.apps = [ "messages", "contacts" ]
+    define phone.status_bar = False
+    define phone.ui_dir = "tablet/ui/"
+
+* `phone.apps`: the apps on the home screen, in order. Leave out what your device doesn't have. Without "save", "load" and "settings" the player needs your game's own menu, so set `phone.replace_game_menu` to False as well.
+* `phone.status_bar`, `phone.call_button`, `phone.send_box`: False takes away the bar with the network's name and the signal icons, the call button beside each contact, and the box in Messages that looks like you could type in it.
+* `phone.day_text`: a function for a calendar of your own. It's given a game day (None for the home screen's date) and returns the text to show.
+* `phone.ui_dir`: the folder of the phone's own pictures. For another look, copy `phone/ui/` into your game, redraw the pictures under the same names and sizes, and point this at the copy. Colours, sizes and fonts are in the `phone_...` styles (`phone/phone_styles.rpy`); change them with style statements of your own under `init offset = 1`.
+
 The full list, with comments, is at the top of `phone/phone.rpy`.
 
 ## What it changes in your game
@@ -112,7 +123,7 @@ The phone is made to stand in for the game menu, so it reaches outside its own f
 * `phone.stack_notifications`: every `renpy.notify()` shows stacked, several at once.
 * `phone.day_stops_music`: the day transition fades the music out.
 
-With all of them off the phone is only a phone: messages, contacts and the gallery, next to the menus your game already has. Its save, load, settings and help apps are still there.
+With all of them off the phone is only a phone: messages, contacts and the gallery, next to the menus your game already has. Its save, load, settings and help apps are still there, unless you leave them out of `phone.apps`.
 
 ## Credits and license
 

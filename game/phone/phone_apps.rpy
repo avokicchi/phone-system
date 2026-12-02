@@ -32,13 +32,18 @@ screen phone_contacts():
                                 style "phone_list_item"
                                 action NullAction()
                                 hbox:
-                                    imagebutton:
-                                        idle "phone/ui/icons/phone_small.png"
-                                        xpos absolute(264.0)
-                                        style "phone_generic_image_button"
+                                    # (the box stays when the button is left
+                                    # out, so the rest keeps its place)
+                                    fixed:
                                         xysize (80, 80)
-                                        action Function(phone.alert, _("Cell services not available"))
-                                        activate_sound "phone/audio/click.ogg"
+                                        if phone.call_button:
+                                            imagebutton:
+                                                idle phone.ui("icons/phone_small.png")
+                                                xpos absolute(264.0)
+                                                style "phone_generic_image_button"
+                                                xysize (80, 80)
+                                                action Function(phone.alert, _("Cell services not available"))
+                                                activate_sound "phone/audio/click.ogg"
                                     image phone.contact_icon(contact.name) zoom 0.6 xoffset -75 yoffset 5
                                     text contact.display_name xoffset -60 style "phone_list_item_text" yoffset 13
 
@@ -94,7 +99,7 @@ screen phone_messages():
                                         ysize 70
                                         image phone.contact_icon(contact.name) zoom 0.58
                                         if count:
-                                            image "phone/ui/icons/bell.png" zoom 0.2 xoffset 40 yoffset 20
+                                            image phone.ui("icons/bell.png") zoom 0.2 xoffset 40 yoffset 20
                                             text "[count]" xalign 0.5 xoffset 32 yoffset 35 size 20 color "#333"
                                     activate_sound "phone/audio/click.ogg"
 
@@ -180,7 +185,7 @@ screen phone_messages():
                         yfill True
                         xfill True
 
-                        image "phone/ui/icons/bell.png" zoom 0.2
+                        image phone.ui("icons/bell.png") zoom 0.2
 
                         text _("[waiting] messages") size 21 yalign 0.5
 
@@ -192,11 +197,15 @@ screen phone_messages():
                             action Function(phone.read_next)
                             activate_sound "phone/audio/click.ogg"
 
-                else:
+                elif phone.send_box:
 
                     background "#fff"
 
                     use phone_send_box
+
+                else:
+
+                    style "phone_panel"
 
     use phone_home_button
 
@@ -212,7 +221,7 @@ screen phone_send_box():
             color "#333"
             size 22
         button:
-            image "phone/ui/icons/send.png" zoom 0.2 yoffset 10 xoffset 10
+            image phone.ui("icons/send.png") zoom 0.2 yoffset 10 xoffset 10
             style "phone_generic_image_button"
             xsize 70
             ysize 70
