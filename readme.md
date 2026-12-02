@@ -1,5 +1,7 @@
 A phone for your Ren'Py game: contacts, messages, a gallery, and the game's save, load and settings pages as apps on it. Made with Ren'Py 8.2.
 
+![The phone open on a conversation, over the demo's bedroom](screenshot.png)
+
 ## installation:
 
 * Drop the `game/phone/` folder into your own game/ folder.
