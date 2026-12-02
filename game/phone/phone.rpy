@@ -548,7 +548,8 @@ default phone.images = []
 # The picture the player chose as wallpaper: a path, or None for the default
 default phone.wallpaper = None
 
-# False hides the phone's quick menu (the day transition does)
+# False hides the phone's quick menu and the "Main menu" link (the day
+# transition does)
 default phone.show_quick_menu = True
 
 default phone.view = phone.View()

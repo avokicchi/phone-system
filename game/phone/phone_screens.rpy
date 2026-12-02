@@ -150,9 +150,11 @@ screen phone_button():
         if not phone.view.is_open:
             text _("{b}Day [phone.day]{/b}") style "phone_toggle_info"
 
-    elif phone.replace_game_menu:
+    elif phone.replace_game_menu and phone.show_quick_menu:
 
         # Without a phone there's no way to the main menu, so here's one.
+        # It leaves with the quick menu: during the day transition, or when
+        # the game wants a clean screen (phone.show_quick_menu = False).
         textbutton _("Main menu"):
             text_style "phone_tag_link"
             action MainMenu()
